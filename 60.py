@@ -1,34 +1,21 @@
-from collections import defaultdict
+from functools import cache
 from itertools import combinations
-from math import ceil, floor, sqrt
+from random import randint
+import re
 
 
-prime_n = 2
-prime_end = 2
-prime_set = set()
-def erato(new_n):
-    global prime_n, prime_end
-    new_end = ceil(sqrt(new_n))+1
-    cur_comp_set = set()
-    for p in range(2, new_end):
-        if new_n < 200:
-            print(p)
-        if p in cur_comp_set:
-            continue
-        for i in range(max(p ** 2, prime_n), new_n+1, p):
-            cur_comp_set.add(i)
-
-    prime_set.update({n for n in range(prime_n, new_n+1) if n not in cur_comp_set})
-    if new_n < 200:
-        print(new_n, prime_set)
-    prime_end = new_end
-    prime_n = new_n
-
-def is_prime(x):
-    global prime_n
-    if x > prime_n:
-        erato(x)
-    return x in prime_set
+def is_prime(x, k=5):
+    if x <= 1:
+        return False
+    if x <= 3:
+        return True
+    if x % 2 == 0:
+        return False
+    for i in range(k):
+        a = randint(2, x - 2)
+        if pow(a, x - 1, x) != 1:
+            return False
+    return True
 
 def check_combo(a,b):
     astr = str(a)
@@ -49,22 +36,51 @@ target_num_primes = 5
 num_primes = 2
 done = False
 cur_combo = (3,)
-erato(100)
+cur_strs = None
+cur_set = None
+cur_max = None
+
+
+def update_cur():
+    global cur_strs, cur_set, cur_max
+    cur_strs = [str(x) for x in cur_combo]
+    cur_set = set(cur_combo)
+    cur_max = max(cur_combo)
+
+update_cur()
+
+@cache
+def end_re(x):
+    return re.compile(fr"^{x}|{x}$")
+
+
 while not done:
     x += 2
-    if x % 100000 == 1:
+    strx = str(x)
+    if x % 1e6 == 1:
         print(x)
     if not is_prime(x):
         continue
-    valid = check_combos(x,cur_combo)
-    if not valid:
-        continue
-    cur_combo = (x,*cur_combo)
-    print(cur_combo)
-    if num_primes == target_num_primes:
-        done = True
-        break
-    else:
-        num_primes += 1
+    for y in cur_strs:
+        newstrx = end_re(y).sub("",strx)
+        if newstrx == strx or newstrx == "":
+            continue
+        newx = int(newstrx)
+        if newx in cur_set or not is_prime(newx) or newx <= cur_max:
+            continue
+        
+        valid = check_combos(newx,cur_combo)
+        if not valid:
+            continue
+        cur_combo = (*cur_combo,newx)
+        update_cur()
+        print(cur_combo)
+        if num_primes == target_num_primes:
+            done = True
+            break
+        else:
+            num_primes += 1
+        
 
-print(cur_combo)
+
+print(sum(cur_combo), cur_combo, list(combinations(cur_combo,2)))
