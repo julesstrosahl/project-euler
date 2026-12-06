@@ -3,68 +3,51 @@ from itertools import combinations
 from math import ceil, floor, sqrt
 
 
-prime_n = 2
-prime_end = 2
-prime_set = set()
-def erato(new_n):
-    global prime_n, prime_end
-    new_end = ceil(sqrt(new_n))+1
-    cur_comp_set = set()
-    for p in range(2, new_end):
-        if new_n < 200:
-            print(p)
-        if p in cur_comp_set:
-            continue
-        for i in range(max(p ** 2, prime_n), new_n+1, p):
-            cur_comp_set.add(i)
-
-    prime_set.update({n for n in range(prime_n, new_n+1) if n not in cur_comp_set})
-    if new_n < 200:
-        print(new_n, prime_set)
-    prime_end = new_end
-    prime_n = new_n
-
-def is_prime(x):
-    global prime_n
-    if x > prime_n:
-        erato(x)
-    return x in prime_set
+def is_prime(num):
+    for div in range(2,int(sqrt(abs(num)))+1):
+        if num % div == 0:
+            return False
+    return True
 
 def check_combo(a,b):
     astr = str(a)
     bstr = str(b)
     return is_prime(int(astr+bstr)) and is_prime(int(bstr+astr))
 
-def check_combos(x, cur_combo):
-    valid = True
-    for y in cur_combo:
-        if check_combo(x,y):
+def check_combos(nums):
+    for combo in combinations(nums,target_num_primes):
+        valid = True
+        for sub_combo in combinations(combo, 2):
+            if check_combo(*sub_combo):
+                continue
+            valid = False
+            break
+        if not valid:
             continue
-        valid = False
-        break
-    return valid
+        return combo
+    return None
 
-x = 3
+x = 1
 target_num_primes = 5
-num_primes = 2
 done = False
-cur_combo = (3,)
-erato(100)
+primes = [2]
+
 while not done:
     x += 2
     if x % 100000 == 1:
         print(x)
     if not is_prime(x):
         continue
-    valid = check_combos(x,cur_combo)
-    if not valid:
+    ys = []
+    for y in primes:
+        if not check_combo(x,y):
+            continue
+        ys.append(y)
+    primes.append(x)
+    combo = check_combos((x,*ys))
+    if combo is None:
         continue
-    cur_combo = (x,*cur_combo)
-    print(cur_combo)
-    if num_primes == target_num_primes:
-        done = True
-        break
-    else:
-        num_primes += 1
-
-print(cur_combo)
+    print(sum(combo))
+    done = True
+    break
+    
