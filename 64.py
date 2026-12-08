@@ -1,56 +1,67 @@
-from itertools import combinations
-from math import ceil, floor, sqrt
+from math import floor, inf, sqrt
 
-
-def check_repeating_fraction_recurse(whole, target, nums, repeat, i=0):
-    if i == len(nums):
-        i = len(nums)-1
+def check_repeating_fraction_recurse(whole, target, nums,repeat,i=None):
+    if i is None:
+        i = 0
+    elif i == len(nums):
+        i = 0
         repeat -= 1
 
     if i == len(nums)-1 and repeat <= 0:
-        [num, den, last_diff] = [1, nums[i], None]
+        num = 1/nums[i]
     else:
-        res = check_repeating_fraction_recurse(whole, target, nums, repeat, i+1)
-        if res is None:
-            return None
-        [num, den, last_diff] = res
-        new_num = den
-        den = nums[i]
-        [num, den] = [new_num, den]
+        last_num = check_repeating_fraction_recurse(nums,repeat,i+1)
+        num = 1/(nums[i]+last_num)
+    return num
 
-    print(num,den)
-    diff = abs(target - (whole+num/den))
-    if last_diff is not None and last_diff < diff:
-        print(last_diff,diff)
-        return None
-    return [num, den, diff]
-
-def check_repeating_fraction(square, nums, num_digits):
+def check_repeating_fraction(square, nums, repeat):
     target = sqrt(square)
+    if target % 1 == 0:
+        return [target,inf]
     whole = floor(target)
-    repeat = ceil(num_digits / len(nums))
-    res = check_repeating_fraction_recurse(whole, target, nums, repeat)
-    if res is None:
-        return None
-    [num, den, diff] = res
-    return [num,den,diff]
+    num = check_repeating_fraction_recurse(whole, target, nums, repeat)
+    diff = abs(target - (whole + num))
+    return [num,diff]
 
-check_repeating_fraction(23,(1,3,1,8),20)
+max_l = 25
+max_l_observed = 0
+num_repeat = 20
+max_diff = 0
+ans = 0
+for x in range(2,10001):
+    x_done = False
+    last_nums_list = [([], inf)]
+    print(x)
+    for l in range(1,max_l+1):
+        nums_list = []
+        for [nums, last_diff] in last_nums_list:
+            for num in range(1,10):
+                new_nums = (*nums,num)
+                print(new_nums)
+                if len(set(new_nums)) == 1 and len(new_nums) > 1:
+                    nums_list.append((new_nums, last_diff))
+                    continue
+                [_, diff] = check_repeating_fraction(x, new_nums, 1)
+                if diff >= last_diff:
+                    continue
+                nums_list.append((new_nums, diff))
+                [_, diff] = check_repeating_fraction(x,new_nums,num_repeat)
+                if diff <= max_diff:
+                    print(x,new_nums,diff)
+                    if l % 2 == 1:
+                        ans += 1
+                    if l > max_l_observed:
+                        if l == max_l:
+                            print("Reached max l")
+                        max_l_observed = l
+                    x_done = True
+                    break
+            if x_done:
+                break
+        if x_done:
+            break
 
-# max_l = 0
-# num_digits = 20
-# ans = 0
-# for x in range(2,14):
-#     for l in range(1,20):
-#         for nums in combinations(range(1,10),l):
-#             if x == 3 and nums == (1,2):
-#                 print("bah")
-#             res = check_repeating_fraction(x,nums,num_digits)
-#             if res is None:
-#                 continue
-#             if l > max_l:
-#                 max_l = l
-#             print(x, nums)
-#             ans += 1
+        last_nums_list = nums_list
 
-# print(max_l,ans)
+        
+print(ans, max_l_observed)
