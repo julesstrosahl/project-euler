@@ -24,16 +24,20 @@ def is_valid(pos):
     x,y = pos
     return y >= 0 and y < len(triangle) and x >= 0 and x <= y
 
-def get_best_sum(pos=(0,0)):
-    x,y = pos
+
+def get_best_sum(pos=(0, 0), path=[get((0, 0))]):
+    x, y = pos
     best_sum = 0
+    best_path = []
     for dx in range(2):
-        next_pos = (x+dx,y+1)
+        next_pos = (x + dx, y + 1)
         if not is_valid(next_pos):
             continue
-        cur_sum = get_best_sum(next_pos)
+        cur_sum, cur_path = get_best_sum(next_pos)
         if cur_sum > best_sum:
             best_sum = cur_sum
-    return best_sum + get(pos)
+            best_path = cur_path
+    return best_sum + get(pos), [get(pos), *best_path]
+
 
 print(get_best_sum())
