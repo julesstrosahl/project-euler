@@ -59,8 +59,6 @@ ans = 0
 n = int(1.5e6)
 generate_primtives(n)
 for p in range(3, n + 1):
-    if p % 1e4 == 0:
-        print(p)
     num_solutions = primitve_perims_mult[p]
     if num_solutions == 1:
         ans += 1
